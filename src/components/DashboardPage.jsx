@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Row, Col, Input, message, Modal, Empty } from 'antd';
+import { Button, Row, Col, Input, message, Modal, Empty, QRCode } from 'antd';
 import api from '../services/api';
 import TransactionPage from './TransactionPage';
 import './DashboardPage.css';
@@ -124,6 +124,16 @@ function DashboardPage({ user }) {
   const [buyModalOpen, setBuyModalOpen] = useState(false);
   const [selectedBuyPkg, setSelectedBuyPkg] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('');
+  const [qrSecondsLeft, setQrSecondsLeft] = useState(300);
+  const [qrTransactionRef, setQrTransactionRef] = useState('');
+
+  useEffect(() => {
+    if (!buyModalOpen || paymentMethod !== 'QRIS') return undefined;
+    const timer = window.setInterval(() => {
+      setQrSecondsLeft((seconds) => Math.max(0, seconds - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [buyModalOpen, paymentMethod]);
 
   useEffect(() => {
     api.get('/packages')
@@ -137,6 +147,8 @@ function DashboardPage({ user }) {
   const handleBuyClick = (pkg) => {
     setSelectedBuyPkg(pkg);
     setPaymentMethod('');
+    setQrSecondsLeft(300);
+    setQrTransactionRef(`TRX-${pkg.id}-${Date.now()}`);
     setBuyModalOpen(true);
   };
 
@@ -418,9 +430,15 @@ function DashboardPage({ user }) {
       <Modal
         open={buyModalOpen}
         onCancel={() => setBuyModalOpen(false)}
-        onOk={handleConfirmBuy}
+        onOk={paymentMethod === 'QRIS' ? undefined : handleConfirmBuy}
         okText="Konfirmasi Bayar"
         cancelText="Batal"
+        footer={paymentMethod === 'QRIS' ? [
+          <Button key="cancel" onClick={() => setBuyModalOpen(false)}>Batal</Button>,
+          <Button key="confirm" type="primary" disabled={qrSecondsLeft === 0} onClick={handleConfirmBuy}>
+            Pembayaran Berhasil
+          </Button>
+        ] : undefined}
         title="Konfirmasi Pembelian"
       >
         {selectedBuyPkg && (
@@ -438,7 +456,19 @@ function DashboardPage({ user }) {
               <option value="GOPAY">GOPAY</option>
               <option value="OVO">OVO</option>
               <option value="DANA">DANA</option>
+              <option value="QRIS">QRIS</option>
             </select>
+            {paymentMethod === 'QRIS' && (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 20, textAlign: 'center' }}>
+                <QRCode
+                  value={JSON.stringify({ transaction: qrTransactionRef, package: selectedBuyPkg.name, amount: selectedBuyPkg.price })}
+                  size={200}
+                />
+                <strong>QRIS</strong>
+                <span>Berlaku {Math.floor(qrSecondsLeft / 60)}:{String(qrSecondsLeft % 60).padStart(2, '0')}</span>
+                {qrSecondsLeft === 0 && <span style={{ color: '#cf1322' }}>Waktu pembayaran habis. Tutup lalu mulai kembali.</span>}
+              </div>
+            )}
           </>
         )}
       </Modal>
