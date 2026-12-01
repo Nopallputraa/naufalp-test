@@ -1,7 +1,26 @@
 import React from 'react';
-import ReactDOM from 'react-dom/client';
+import ReactDOM, { createRoot } from 'react-dom/client';
+import { unstableSetRender, message } from 'antd';
+import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+
+// Kompatibilitas Ant Design v5 message/notification untuk React 19
+unstableSetRender((node, container) => {
+  container._reactRoot ||= createRoot(container);
+  const root = container._reactRoot;
+  root.render(node);
+  return async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    root.unmount();
+  };
+});
+
+message.config({
+  top: 24,
+  duration: 3,
+  maxCount: 3
+});
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

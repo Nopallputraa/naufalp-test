@@ -1,0 +1,97 @@
+.register-bg-circle-top {
+  width: 24px;
+  height: 24px;
+  top: 14%;
+  right: 17%;
+  background: rgba(148, 163, 184, 0.24);
+}
+
+.register-bg-circle-bottom {
+  width: 22px;
+  height: 22px;
+  top: auto;
+  bottom: 15%;
+  right: auto;
+  left: 14%;
+  background: rgba(148, 163, 184, 0.22);
+}
+
+.register-pill-badge {
+  color: #6d28d9;
+}
+
+.register-subtitle {
+  max-width: 400px;
+}
+
+.register-card {
+  max-width: 470px;
+}
+
+.register-password-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.register-password-item {
+  margin-bottom: 10px;
+}
+
+.register-password-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 16px;
+  transition: color 0.15s ease;
+}
+
+.register-password-hint svg {
+  color: #22c55e;
+  flex-shrink: 0;
+}
+
+.register-password-hint.is-valid {
+  color: #15803d;
+}
+
+.register-terms-item {
+  margin-bottom: 18px;
+}
+
+.register-terms-checkbox {
+  display: flex;
+  align-items: flex-start;
+}
+
+.register-terms-checkbox .ant-checkbox {
+  margin-top: 2px;
+}
+
+.register-terms-text {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.register-terms-text .login-inline-link {
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .register-password-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .register-password-item {
+    margin-bottom: 14px;
+  }
+
+  .register-bg-circle-top,
+  .register-bg-circle-bottom {
+    display: none;
+  }
+}
